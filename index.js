@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 require('dotenv').config()
 const app = express()
 const port = process.env.PORT || 5000
@@ -43,11 +43,37 @@ app.post('/coffees', async(req,res) => {
 
 
 
+app.get('/coffees', async(req, res) => {
+    const result = await CoffeeCollaction.find().toArray()
+    res.send(result)
+})
 
 
+app.delete('/deleteCoffee/:id', async(req, res) => {
+    const id = req.params.id
+    const queary = {_id: new ObjectId(id)}
+    const result = await CoffeeCollaction.deleteOne(queary)
+    res.send(result)
+})
 
 
+app.get('/coffeeDetails/:id', async(req, res) => {
+    const id = req.params.id
+    const queary = {_id: new ObjectId(id)}
+    const result = await CoffeeCollaction.findOne(queary)
+    res.send(result)
+})
 
+
+app.put('/updateCoffee/:id', async(req, res) => {
+    const id = req.params.id
+    const fiter = {_id: new ObjectId(id)}
+    const options = {upsert: true}
+    const updateCoffee = req.body
+    const updateDoc = {$set: updateCoffee}
+    const result = await CoffeeCollaction.updateOne(fiter,updateDoc,options)
+    res.send(result)
+})
 
 
 
